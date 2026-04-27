@@ -1,0 +1,444 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Combinational Logic: Multiplexers</title>
+    
+    <script src="https://polyfill.io/v3/polyfill.min.js?features=es6"></script>
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+
+    <style>
+        :root {
+            --primary: #2563eb;
+            --primary-hover: #1d4ed8;
+            --bg-color: #f8fafc;
+            --card-bg: #ffffff;
+            --text-main: #1e293b;
+            --text-muted: #64748b;
+            --active-line: #10b981;
+            --inactive-line: #cbd5e1;
+            --accent: #f59e0b;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', system-ui, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            line-height: 1.6;
+        }
+
+        header {
+            background: var(--primary);
+            color: white;
+            padding: 3rem 1rem;
+            text-align: center;
+        }
+
+        header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+            padding: 2rem 1rem;
+        }
+
+        .section {
+            background: var(--card-bg);
+            border-radius: 12px;
+            padding: 2rem;
+            margin-bottom: 2rem;
+            box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1);
+        }
+
+        h2 {
+            color: var(--primary);
+            margin-bottom: 1.5rem;
+            border-bottom: 2px solid var(--bg-color);
+            padding-bottom: 0.5rem;
+        }
+
+        h3 {
+            color: var(--text-main);
+            margin: 1.5rem 0 1rem 0;
+        }
+
+        /* Simulator Layout */
+        .simulator {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 2rem;
+            margin-top: 2rem;
+            flex-wrap: wrap;
+            padding: 2rem;
+            background: var(--bg-color);
+            border-radius: 8px;
+            border: 1px solid var(--inactive-line);
+        }
+
+        .input-group, .select-group {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        .mux-block {
+            background: var(--text-main);
+            color: white;
+            padding: 3rem 2rem;
+            border-radius: 8px;
+            text-align: center;
+            position: relative;
+            min-width: 150px;
+            clip-path: polygon(0 0, 100% 20%, 100% 80%, 0 100%);
+        }
+
+        .mux-block h3 {
+            margin: 0;
+            color: white;
+            font-size: 1.5rem;
+            letter-spacing: 2px;
+        }
+
+        .output-group {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        /* Controls */
+        .toggle-btn {
+            background: var(--inactive-line);
+            border: none;
+            padding: 0.5rem 1rem;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: bold;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+            min-width: 80px;
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .toggle-btn[data-state="1"] {
+            background: var(--primary);
+            color: white;
+        }
+
+        .toggle-btn:hover {
+            opacity: 0.9;
+        }
+
+        .value-display {
+            font-size: 2rem;
+            font-weight: bold;
+            background: #f1f5f9;
+            padding: 1rem 2rem;
+            border-radius: 8px;
+            border: 2px solid var(--inactive-line);
+            transition: border-color 0.3s;
+        }
+
+        .value-display.active {
+            border-color: var(--active-line);
+            color: var(--active-line);
+        }
+
+        /* Line Indicators */
+        .line-indicator {
+            height: 4px;
+            width: 50px;
+            background: var(--inactive-line);
+            transition: background 0.3s;
+        }
+
+        .line-indicator.active {
+            background: var(--active-line);
+        }
+
+        .input-row {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        /* Info Section */
+        .info-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 2rem;
+        }
+        
+        .truth-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 1rem;
+            background: white;
+        }
+        
+        .truth-table th, .truth-table td {
+            border: 1px solid var(--inactive-line);
+            padding: 0.75rem;
+            text-align: center;
+        }
+        
+        .truth-table th {
+            background: var(--bg-color);
+            color: var(--primary);
+        }
+
+        .notes-list {
+            list-style-type: none;
+            padding-left: 0;
+        }
+
+        .notes-list li {
+            position: relative;
+            padding-left: 1.5rem;
+            margin-bottom: 1rem;
+        }
+
+        .notes-list li::before {
+            content: '📌';
+            position: absolute;
+            left: 0;
+            top: 2px;
+        }
+
+        .equation-box {
+            background: #f1f5f9;
+            padding: 1rem;
+            border-radius: 8px;
+            border-left: 4px solid var(--primary);
+            margin: 1rem 0;
+            font-size: 1.1rem;
+            text-align: center;
+            overflow-x: auto;
+        }
+
+        @media (max-width: 768px) {
+            .info-grid {
+                grid-template-columns: 1fr;
+            }
+            .simulator {
+                flex-direction: column;
+            }
+            .mux-block {
+                transform: rotate(90deg);
+                margin: 2rem 0;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>Combinational Logic</h1>
+        <p>Interactive Data Selector Simulators & Engineering Notes</p>
+    </header>
+
+    <div class="container">
+        
+        <div class="section">
+            <h2>4-to-1 Multiplexer Simulator</h2>
+            <p>Adjust the <strong>Data Inputs (D0-D3)</strong> and use the <strong>Select Lines (S1, S0)</strong> to route a specific data line to the output. The active path will highlight in green.</p>
+            
+            <div class="simulator">
+                <div class="input-group">
+                    <div class="input-row">
+                        <button class="toggle-btn" id="btn-d0" data-state="0" onclick="toggleInput('d0')">D0 <span>0</span></button>
+                        <div class="line-indicator" id="line-d0"></div>
+                    </div>
+                    <div class="input-row">
+                        <button class="toggle-btn" id="btn-d1" data-state="1" onclick="toggleInput('d1')">D1 <span>1</span></button>
+                        <div class="line-indicator" id="line-d1"></div>
+                    </div>
+                    <div class="input-row">
+                        <button class="toggle-btn" id="btn-d2" data-state="0" onclick="toggleInput('d2')">D2 <span>0</span></button>
+                        <div class="line-indicator" id="line-d2"></div>
+                    </div>
+                    <div class="input-row">
+                        <button class="toggle-btn" id="btn-d3" data-state="1" onclick="toggleInput('d3')">D3 <span>1</span></button>
+                        <div class="line-indicator" id="line-d3"></div>
+                    </div>
+                </div>
+
+                <div style="display: flex; flex-direction: column; align-items: center; gap: 1rem;">
+                    <div class="mux-block">
+                        <h3>MUX</h3>
+                        <p>4 x 1</p>
+                    </div>
+                    <div class="select-group" style="flex-direction: row;">
+                        <button class="toggle-btn" id="btn-s1" data-state="0" onclick="toggleInput('s1')">S1 <span>0</span></button>
+                        <button class="toggle-btn" id="btn-s0" data-state="0" onclick="toggleInput('s0')">S0 <span>0</span></button>
+                    </div>
+                </div>
+
+                <div class="output-group">
+                    <div class="line-indicator active" style="width: 50px;"></div>
+                    <div class="value-display active" id="out-y">0</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="section">
+            <h2>2-to-1 Multiplexer Simulator</h2>
+            <p>The simplest form of a multiplexer. With only 2 data inputs, we only need 1 select line (since 1 bit gives 2 combinations: 0 or 1).</p>
+            
+            <div class="simulator">
+                <div class="input-group">
+                    <div class="input-row">
+                        <button class="toggle-btn" id="btn-2m-d0" data-state="1" onclick="toggleInput2M('d0')">D0 <span>1</span></button>
+                        <div class="line-indicator" id="line-2m-d0"></div>
+                    </div>
+                    <div class="input-row">
+                        <button class="toggle-btn" id="btn-2m-d1" data-state="0" onclick="toggleInput2M('d1')">D1 <span>0</span></button>
+                        <div class="line-indicator" id="line-2m-d1"></div>
+                    </div>
+                </div>
+
+                <div style="display: flex; flex-direction: column; align-items: center; gap: 1rem;">
+                    <div class="mux-block" style="padding: 2rem 1.5rem; min-width: 120px;">
+                        <h3>MUX</h3>
+                        <p>2 x 1</p>
+                    </div>
+                    <button class="toggle-btn" id="btn-2m-s0" data-state="0" onclick="toggleInput2M('s0')">S0 <span>0</span></button>
+                </div>
+
+                <div class="output-group">
+                    <div class="line-indicator active" style="width: 50px;"></div>
+                    <div class="value-display active" id="out-2m-y">1</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="section">
+            <h2>Theory & Mathematical Models</h2>
+            <div class="info-grid">
+                <div>
+                    <h3>The Rule of Select Lines</h3>
+                    <p>The relationship between the number of data inputs ($2^n$) and select lines ($n$) is strict:</p>
+                    <ul style="margin-left: 2rem; margin-top: 0.5rem; margin-bottom: 1.5rem;">
+                        <li>$n = 1$ select line $\rightarrow$ $2^1 = 2$ inputs</li>
+                        <li>$n = 2$ select lines $\rightarrow$ $2^2 = 4$ inputs</li>
+                        <li>$n = 3$ select lines $\rightarrow$ $2^3 = 8$ inputs</li>
+                    </ul>
+
+                    <h3>Boolean Algebra Equations</h3>
+                    <p>Multiplexers are essentially "Sum of Products" (SOP) circuits. Here is how they are represented mathematically:</p>
+                    
+                    <strong>2-to-1 MUX Equation:</strong>
+                    <div class="equation-box">
+                        $$Y = \overline{S_0}D_0 + S_0D_1$$
+                    </div>
+
+                    <strong>4-to-1 MUX Equation:</strong>
+                    <div class="equation-box">
+                        $$Y = \overline{S_1}\overline{S_0}D_0 + \overline{S_1}S_0D_1 + S_1\overline{S_0}D_2 + S_1S_0D_3$$
+                    </div>
+                </div>
+                <div>
+                    <h3>4-to-1 MUX Truth Table</h3>
+                    <table class="truth-table">
+                        <tr>
+                            <th>S1</th>
+                            <th>S0</th>
+                            <th>Selected Input</th>
+                            <th>Output (Y)</th>
+                        </tr>
+                        <tr><td>0</td><td>0</td><td>D0</td><td>Value of D0</td></tr>
+                        <tr><td>0</td><td>1</td><td>D1</td><td>Value of D1</td></tr>
+                        <tr><td>1</td><td>0</td><td>D2</td><td>Value of D2</td></tr>
+                        <tr><td>1</td><td>1</td><td>D3</td><td>Value of D3</td></tr>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <div class="section">
+            <h2>Applications & Engineering Notes</h2>
+            <ul class="notes-list">
+                <li><strong>Universal Logic Implementer:</strong> A multiplexer is functionally complete. This means you can build ANY combinational logic gate (AND, OR, NOT, XOR) using only multiplexers. Because of this, they are heavily used in FPGA (Field Programmable Gate Array) architecture.</li>
+                <li><strong>Parallel-to-Serial Conversion:</strong> MUXes are used in communication systems. You can load parallel data into the inputs ($D_0, D_1, D_2...$), and by quickly cycling through the select line combinations using a counter, you can transmit that data serially (one bit at a time) over a single wire at the output.</li>
+                <li><strong>Data Routing:</strong> In computers, MUXes route data from multiple sources (like different registers or memory banks) to a single destination (like the ALU - Arithmetic Logic Unit).</li>
+                <li><strong>The Enable Pin (Strobe):</strong> Real-world MUX ICs (like the standard 74153 Dual 4-to-1 MUX) have an additional pin called "Enable" or "Strobe" ($\overline{E}$). If the Enable pin is not active, the MUX output will remain 0 regardless of the data inputs or select lines. This allows engineers to cascade multiple MUXes together.</li>
+            </ul>
+        </div>
+
+    </div>
+
+    <script>
+        // Logic for 4-to-1 MUX
+        const state = { d0: 0, d1: 1, d2: 0, d3: 1, s1: 0, s0: 0 };
+
+        function toggleInput(id) {
+            // Toggle state
+            state[id] = state[id] === 0 ? 1 : 0;
+            
+            // Update Button UI
+            const btn = document.getElementById(`btn-${id}`);
+            btn.setAttribute('data-state', state[id]);
+            btn.querySelector('span').innerText = state[id];
+
+            updateMux4();
+        }
+
+        function updateMux4() {
+            // Calculate selected input based on binary value of S1 and S0
+            const selectedDec = (state.s1 << 1) | state.s0; 
+            
+            // Reset all line indicators
+            for(let i=0; i<4; i++) {
+                document.getElementById(`line-d${i}`).classList.remove('active');
+            }
+
+            // Highlight selected line
+            document.getElementById(`line-d${selectedDec}`).classList.add('active');
+
+            // Determine output
+            const outputValue = state[`d${selectedDec}`];
+            
+            // Update Output UI
+            document.getElementById('out-y').innerText = outputValue;
+        }
+
+        // Logic for 2-to-1 MUX
+        const state2M = { d0: 1, d1: 0, s0: 0 };
+
+        function toggleInput2M(id) {
+            state2M[id] = state2M[id] === 0 ? 1 : 0;
+            const btn = document.getElementById(`btn-2m-${id}`);
+            btn.setAttribute('data-state', state2M[id]);
+            btn.querySelector('span').innerText = state2M[id];
+            updateMux2();
+        }
+
+        function updateMux2() {
+            const selectedDec = state2M.s0;
+            
+            document.getElementById('line-2m-d0').classList.remove('active');
+            document.getElementById('line-2m-d1').classList.remove('active');
+            
+            document.getElementById(`line-2m-d${selectedDec}`).classList.add('active');
+            
+            const outputValue = state2M[`d${selectedDec}`];
+            document.getElementById('out-2m-y').innerText = outputValue;
+        }
+
+        // Initialize UI on load
+        updateMux4();
+        updateMux2();
+    </script>
+</body>
+</html>
